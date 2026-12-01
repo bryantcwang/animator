@@ -1,0 +1,94 @@
+Point-set topology visualizations (extension)
+
+What it adds
+- Drawing dropdown entry: "point-set topology".
+- Six interactive concept drawings (r-neighborhoods, open covers & compactness,
+  connectedness, sequences & limits, continuity ε–δ, closure & boundary) using
+  Point / Line / Path only (those types unchanged).
+- Pictures follow Pugh-style definitions:
+  - Balls: U = B(x,ε) with labeled radius; drag moves the center and keeps U
+    inside M (growing ε pushes the center inward if needed).
+  - Open covers: every Uᵢ stays strictly inside M; ∪Uᵢ covers K with exactly
+    the slider’s set count (0 → 1; capped lower in 3D/4D for eval limits).
+    “dim K” is 0,1,…,ambient dim. Cover pieces are one color (orange); K is
+    violet. Euclidean/Hausdorff place centers on an inward ring so max-in-M
+    radii still cover K.
+  - Sequences (Euclidean all dims): fixed picture — terms approach x by repeated
+    distance-halving; each term gets a nested ball centered at x with the point
+    strictly inside (no terms/ε sliders). Discrete: full lattice M; switch
+    diverges (collection of lattice points) vs converges (one point; eventually
+    constant) — no terms/ε sliders. Hausdorff: fixed picture of compact sets
+    Aₙ → K in d_H by halving excess radius (no terms/ε sliders).
+  - Continuity (Euclidean / Hausdorff only): separate metric spaces M and N
+    (dims 1/2/3); Euclidean δ/ε balls; Hausdorff compact A ⊂ M and f(A)^ε ⊂ N.
+    Discrete omitted (every map from a discrete domain is continuous).
+  - Closure & boundary (Euclidean / Hausdorff only): open/closed switch. Two
+    sequences — one → interior I (always in the set, green), one → boundary L.
+    Open omits L; closed draws L. Euclidean: point sequences. Hausdorff: compact
+    set sequences in d_H (nested disks/spheres; d_H = |radius gap|). Discrete
+    omitted (every set is clopen).
+  - Uniform continuity ideas appear only in the continuity concept chrome.
+- Metric picker on M: Euclidean (d₂), discrete (0/1), and Hausdorff (d_H on
+  compact regions). Discrete limits: lattice + diverges/converges switch.
+  Hausdorff drawings
+  use filled disks / squares / balls (dimension n or n−1); balls are
+  ε-neighborhoods of those sets.
+- Dimension control (2D / 3D / 4D) with projected frames. Zoom (trackpad scroll /
+  pinch and + / − / ⟲) works for every drawing including 2D; left-drag orbit is
+  only for 3D/4D. On r-neighborhoods, left-drag pans the center (no case
+  slider). In 3D/4D, drag near the ball to move it in ambient space (follows
+  the pointer through z/w); drag elsewhere to orbit (Shift+drag also orbits).
+  Reset (⟲) recenters.
+- 4D: w− / w+ 3-cubes colored apart; U and V sit in opposite w-slices when apart.
+- Connectedness uses a switch (apart / joined): joined moves the sets together
+  until they overlap — no fake bridge line. Closure uses open / closed.
+  Discrete is not offered for connectedness (singletons are clopen, so |M|≥2 is
+  always disconnected), continuity (every f is continuous), or closure (every
+  set is clopen). Discrete r-neighborhoods: lattice tiles all of M (coarser
+  in 3D/4D for eval limits); click any lattice point to choose x; switch ε ≤ 1
+  (U = {x}) vs ε > 1 (U = M) — no Euclidean circle.   Discrete open covers
+  partition the whole lattice M into side×side open sets (slider 1…5 →
+  1…25 sets); each Uᵢ gets its own hue; violet overdraw marks K by dim
+  (no Euclidean circles).
+- Case slider injects at eval time (no remount / animation restart when scrubbing
+  x₀, a, ε-size, etc.). Primary control is a slider or switch.
+- Color roles via Path.thickness (unchanged Path type): slate M/w−, light-blue
+  w+, orange U, cyan labels, pink marks, green OK arcs, violet K, red failures.
+- Caption docks under the canvas (collapsed by default); controls dock above.
+
+How it is wired
+- Euclidean topology: src/topology.gleam
+- Discrete / Hausdorff: src/topology_metrics.gleam
+- App chrome: src/app.gleam, animator.css
+- Canvas orbit/pan/zoom: src/canvas.mjs (via render.gleam FFI)
+- Library merge: data.load_library() refreshes topology sources
+
+How to try it
+- `gleam dev` → http://localhost:8000 → drawing → point-set topology.
+- Connectedness: flip apart/joined and watch U,V overlap. Sequences: raise
+  “terms shown”, scrub case for ε. Continuity: scrub case for a without
+  restarting. r-neighborhoods: drag to move the ball (stays in M); 3D/4D drag
+  near the ball to move, elsewhere to orbit; scroll to zoom.
+
+Frozen sections (do not edit further; agents must refuse)
+- Euclidean r-neighborhoods (`ball_2d` / `ball_3d` / `ball_4d` in topology.gleam)
+- Discrete r-neighborhoods (`discrete_ball*` in topology_metrics.gleam)
+- Hausdorff r-neighborhoods all dims (`hausdorff_ball_2` / `_3` / `_4` in topology_metrics.gleam)
+- Euclidean open covers / compactness (`cover_2d` / `cover_3d` / `cover_4d` in topology.gleam)
+- Discrete open covers / compactness (`discrete_cover*` in topology_metrics.gleam)
+- Hausdorff open covers / compactness all dims (`hausdorff_cover_2` / `_3` / `_4` in topology_metrics.gleam)
+- Euclidean connectedness (`conn_2d` / `conn_3d` / `conn_4d` in topology.gleam)
+- Hausdorff connectedness all dims (`hausdorff_conn_2` / `_3` / `_4` in topology_metrics.gleam)
+- Euclidean sequences & limits (`limit_2d` / `limit_3d` / `limit_4d` in topology.gleam)
+- Discrete sequences & limits (`discrete_limit*` in topology_metrics.gleam)
+- Hausdorff sequences & limits all dims (`hausdorff_limit_2` / `_3` / `_4` in topology_metrics.gleam)
+- Euclidean continuity (`cont_2d` / `cont_3d` / `cont_4d` in topology.gleam; dims 1/2/3)
+- Hausdorff continuity (`hausdorff_cont_2` / `_3` / `_4` in topology_metrics.gleam; dims 1/2/3)
+- Euclidean closure & boundary (`closure_2d` / `closure_3d` / `closure_4d` in topology.gleam)
+- Hausdorff closure & boundary all dims (`hausdorff_closure_2` / `_3` / `_4` in topology_metrics.gleam)
+All topology concepts are fully frozen (all metrics where offered, all dims).
+Discrete is not offered for connectedness, continuity, or closure.
+
+Agent note — keep this file current
+- From this point onward, every feature added to the Animator extension must be
+  reflected here in the same change.
